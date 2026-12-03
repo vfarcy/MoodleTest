@@ -1,6 +1,6 @@
 # MoodleTest
 
-Petit script Python qui interroge l'API REST de Moodle pour récupérer les cours d'un utilisateur avec la fonction `core_enrol_get_users_courses`.
+Scripts Python pour interroger l'API REST Moodle : lister les cours d'un utilisateur et récupérer ses notes visibles.
 
 ## Prérequis
 
@@ -21,13 +21,21 @@ python -m pip install -r requirements.txt
 
 Ouvrez `moodle_token.txt` et remplacez son contenu par un jeton Moodle valide. Ce fichier est ignoré par Git. Ne publiez jamais votre jeton; si un jeton a été exposé, révoquez-le et utilisez-en un nouveau.
 
-## Lancer le script
+## Lister les cours
 
 ```powershell
 python .\GetCourses.py
 ```
 
-Le script affiche l'identifiant et le nom des cours retournés par Moodle. L'identifiant utilisateur envoyé à l'API est défini dans `GetCourses.py` (`userid`); adaptez-le si nécessaire et si votre compte a les permissions requises.
+Le script affiche l'identifiant et le nom des cours de l'utilisateur configuré dans `GetCourses.py`.
+
+## Récupérer ses notes
+
+```powershell
+python .\GetGrades.py
+```
+
+Ce script utilise le compte associé au jeton pour parcourir ses cours et afficher les notes disponibles. Les notes masquées ou non encore enregistrées ne sont pas affichées. L'accès dépend des permissions Moodle et des fonctions autorisées pour le jeton.
 
 ## Documentation API
 

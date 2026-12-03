@@ -89,6 +89,38 @@ for course in courses:
     print(course["id"], course["fullname"])
 ```
 
+## Récupérer les notes visibles d'un utilisateur
+
+La fonction `gradereport_user_get_grade_items` prend un identifiant de cours et un identifiant utilisateur. Pour consulter les notes de l'utilisateur associé au jeton, récupérez son `userid` avec `core_webservice_get_site_info`, puis appelez la fonction pour chaque cours. Les champs `graderaw` et `gradeformatted` peuvent être absents si aucune note n'a été saisie.
+
+```python
+site_info = moodle_request("core_webservice_get_site_info")
+user_id = site_info["userid"]
+courses = moodle_request(
+    "core_enrol_get_users_courses",
+    userid=user_id,
+)
+
+for course in courses:
+    result = moodle_request(
+        "gradereport_user_get_grade_items",
+        courseid=course["id"],
+        userid=user_id,
+    )
+    for user_grades in result["usergrades"]:
+        for item in user_grades["gradeitems"]:
+            if item.get("gradeishidden") or item.get("gradehiddenbydate"):
+                continue
+            if item.get("graderaw") is not None:
+                print(
+                    course["fullname"],
+                    item["itemname"],
+                    item.get("gradeformatted", item["graderaw"]),
+                )
+```
+
+Cette fonction doit être autorisée pour le jeton. L'utilisateur doit aussi avoir le droit de consulter ses notes dans chaque cours. Les notes masquées ne sont pas affichées.
+
 ## Erreurs fréquentes
 
 - **Fonction non autorisée** : elle n'est pas incluse dans le service associé au jeton.
